@@ -1,6 +1,7 @@
 "use client";
 
 import { Analysis, Metric, PositionKey } from "@/lib/types";
+import { RoundrLink } from "./RoundrLink";
 
 type Props = {
   analysis: Analysis | null;
@@ -115,6 +116,18 @@ export default function ScorePanel({ analysis, onJump, onSeek, shown, onShown }:
       ) : (
         <p className="text-sm">Nothing stands out. Keep doing what you're doing.</p>
       )}
+
+      <section className="rounded-lg border border-line bg-panel-2 px-3.5 py-3">
+        <p className="text-sm leading-snug text-fg/90">
+          Track your rounds on Roundr to see how this swing work shows up on the course.
+        </p>
+        <RoundrLink
+          campaign="score_cta"
+          className="mt-2 inline-block text-sm font-medium text-accent hover:text-accent-hover"
+        >
+          Try Roundr
+        </RoundrLink>
+      </section>
 
       <section>
         <div className="mb-1 flex items-baseline gap-2">

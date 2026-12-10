@@ -13,10 +13,13 @@ import { CLUB_KEYS, CLUBS, ClubType } from "@/lib/clubs";
 import { BallMark, MIN_MARKS, estimateScale, fitTrajectory, groundLine, refineMark } from "@/lib/tracer";
 import { canExport, downloadBlob, exportVideo } from "@/lib/export";
 import { drawOverlay } from "@/lib/overlay-draw";
+import { loadEndCardLogo } from "@/lib/end-card";
 import { ClipMeta, ClipSettings, deleteClip, fileKey, listClips, loadClip, requestPersistence, saveClip } from "@/lib/store";
 import Home from "./Home";
 import { track } from "@/lib/analytics";
 import ThemeToggle from "./ThemeToggle";
+import { Footer } from "./Footer";
+import { RoundrLink } from "./RoundrLink";
 
 type Stage = "idle" | "loading-model" | "processing" | "ready";
 
@@ -62,6 +65,8 @@ export default function Analyzer() {
   const onLayout = useCallback((card: CardRect | null) => {
     cardRect.current = card;
   }, []);
+  /** Roundr card at the end of exports; on unless the clip saved it off. */
+  const [endCard, setEndCard] = useState(true);
   const [exporting, setExporting] = useState<{ fraction: number } | null>(null);
   const exportAbort = useRef<AbortController | null>(null);
   const exportLock = useRef(false);
@@ -107,7 +112,7 @@ export default function Analyzer() {
     [marks, positions, fps, view, horizon, scale]
   );
 
-  const settings = (): ClipSettings => ({ fps, model, hand, club, clubLabel, viewOverride, show, marks, clubMarks, horizonOverride, shownChecks, cardPos });
+  const settings = (): ClipSettings => ({ fps, model, hand, club, clubLabel, viewOverride, show, marks, clubMarks, horizonOverride, shownChecks, cardPos, endCard });
 
   const applySettings = (st: ClipSettings) => {
     setFps(st.fps);
@@ -122,6 +127,7 @@ export default function Analyzer() {
     setHorizonOverride(st.horizonOverride);
     setShownChecks(st.shownChecks);
     setCardPos(st.cardPos ?? null);
+    setEndCard(st.endCard !== false);
   };
 
   const resetClipState = () => {
@@ -242,7 +248,7 @@ export default function Analyzer() {
     }, 600);
     return () => window.clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [stage, fileInfo, positions, frames, fps, model, hand, club, clubLabel, viewOverride, show, marks, clubMarks, horizonOverride, shownChecks, cardPos, analysis, view]);
+  }, [stage, fileInfo, positions, frames, fps, model, hand, club, clubLabel, viewOverride, show, marks, clubMarks, horizonOverride, shownChecks, cardPos, endCard, analysis, view]);
 
   const run = async () => {
     const v = videoRef.current;
@@ -381,12 +387,15 @@ export default function Analyzer() {
     const base = fileName.replace(/\.[^.]+$/, "") || "swing";
     const t0 = performance.now();
     try {
+      const logo = endCard ? await loadEndCardLogo() : null;
       const { blob, ext } = await exportVideo({
         video: v,
         fps,
         rate,
         frames,
         signal: ac.signal,
+        endCard,
+        endCardAssets: { logo },
         drawOverlay: (ctx, index) =>
           drawOverlay(ctx, {
             width: dims.w,
@@ -407,7 +416,7 @@ export default function Analyzer() {
         },
       });
       downloadBlob(blob, `${base}_analysed${rate !== 1 ? `_${rate}x` : ""}.${ext}`);
-      track.exported({ view, rate, ext, size_bytes: blob.size, duration_ms: Math.round(performance.now() - t0) });
+      track.exported({ view, rate, ext, size_bytes: blob.size, duration_ms: Math.round(performance.now() - t0), end_card: endCard });
     } catch (e) {
       if (!(e instanceof DOMException && e.name === "AbortError")) setError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -710,6 +719,13 @@ export default function Analyzer() {
                 )}
                 {frame && !frame.lm && <span className="text-warn">no pose detected on this frame</span>}
                 <span className="ml-auto flex items-center gap-2">
+                  <label className="flex items-center gap-1.5" title="A short Roundr card at the end of the file, with the logo and roundr.golf">
+                    <input type="checkbox" checked={endCard} onChange={(e) => setEndCard(e.target.checked)} disabled={!!exporting} />
+                    end card
+                  </label>
+                  <RoundrLink campaign="export" className="text-faint hover:text-muted">
+                    roundr.golf
+                  </RoundrLink>
                   {exporting ? (
                     <>
                       <span className="tabular-nums">exporting {Math.round(exporting.fraction * 100)}% · keep this tab visible</span>
@@ -842,6 +858,7 @@ export default function Analyzer() {
         )}
       </main>
       )}
+      <Footer />
     </div>
   );
 }
