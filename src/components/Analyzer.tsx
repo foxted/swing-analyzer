@@ -546,7 +546,9 @@ export default function Analyzer() {
         >
           <span className="inline-flex items-center gap-2.5 leading-none">
             <RoundrWordmark className="h-5 w-auto shrink-0" aria-hidden />
-            <span className="block font-normal leading-none text-muted">Swing Analysis</span>
+            <span className="block translate-y-1 font-normal leading-none text-muted">
+              Swing Analysis
+            </span>
           </span>
         </button>
         <input
