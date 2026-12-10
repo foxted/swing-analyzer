@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { ClipMeta } from "@/lib/store";
 import { CLUBS } from "@/lib/clubs";
+import { RoundrWordmark } from "./RoundrWordmark";
 
 type Props = {
   recent: ClipMeta[];
@@ -31,7 +32,7 @@ export default function Home({ recent, onFile, onOpen, onForget }: Props) {
       <section className={`flex flex-col items-center gap-4 text-center ${empty ? "py-16" : "py-4"}`}>
         {empty && (
           <>
-            <img src="/logo.svg" alt="" className="size-14" />
+            <RoundrWordmark className="h-8 w-auto" />
             <h2 className="text-3xl font-medium tracking-tight">Analyse your swing</h2>
             <p className="max-w-md text-muted">
               Drop a down-the-line or face-on clip. Posture, tempo, sway, knee flex and more, scored on the video, with a ball tracer you

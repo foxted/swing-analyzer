@@ -10,7 +10,7 @@ export function RoundrWordmark({ className, ...props }: SVGProps<SVGSVGElement>)
       viewBox="0 0 338 89"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
-      className={className}
+      className={["block overflow-visible", className].filter(Boolean).join(" ")}
       role="img"
       aria-label="Roundr"
       {...props}
