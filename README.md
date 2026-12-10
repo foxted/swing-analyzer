@@ -142,7 +142,7 @@ Links to roundr.golf always carry `utm_source=swing-analyzer`, `utm_medium=app`,
 
 ## Export
 
-`export video` plays the clip through once at the selected speed and records it with whatever helpers are switched on (skeleton, reference lines, address ghost, ball tracer) burnt in, then downloads the file. A short Roundr end card (logo, wordmark, roundr.golf) is appended by default; uncheck **end card** next to the export button to leave it off. The browser's MediaRecorder picks the container: MP4/H.264 where supported (Chrome, Safari), otherwise WebM. Pick 0.25x or 0.5x first for a slow-motion export; the file plays at that speed. `src/lib/export.ts`, `src/lib/end-card.ts` and `src/lib/overlay-draw.ts` (the same drawing code the on-screen overlay uses).
+`export video` plays the clip through once at the selected speed and records it with whatever helpers are switched on (skeleton, reference lines, address ghost, ball tracer) burnt in, then downloads the file. A short Roundr end card (official wordmark and roundr.golf) is appended by default; uncheck **end card** next to the export button to leave it off. The browser's MediaRecorder picks the container: MP4/H.264 where supported (Chrome, Safari), otherwise WebM. Pick 0.25x or 0.5x first for a slow-motion export; the file plays at that speed. `src/lib/export.ts`, `src/lib/end-card.ts` and `src/lib/overlay-draw.ts` (the same drawing code the on-screen overlay uses).
 
 ## Keyboard
 

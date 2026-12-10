@@ -6,9 +6,13 @@ export const alt = "Swing Analysis by Roundr. Drop a golf swing video, get a sco
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-const logoSrc = `data:image/svg+xml;base64,${(await readFile(join(process.cwd(), "public/logo.svg"))).toString("base64")}`;
+const wordmarkSvg = (await readFile(join(process.cwd(), "public/roundr-wordmark.svg"), "utf8")).replaceAll(
+  "currentColor",
+  "#1c1a17",
+);
+const wordmarkSrc = `data:image/svg+xml;base64,${Buffer.from(wordmarkSvg).toString("base64")}`;
 
-/** Shared OG / Twitter share image. Warm Roundr palette, logo, wordmark, domain. */
+/** Shared OG / Twitter share image. Warm Roundr palette and official wordmark. */
 export function OgImage() {
   return new ImageResponse(
     (
@@ -24,10 +28,7 @@ export function OgImage() {
           color: "#1c1a17",
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
-          <img src={logoSrc} width={72} height={72} alt="" />
-          <div style={{ display: "flex", fontSize: 28, fontWeight: 600, letterSpacing: -0.4 }}>Roundr</div>
-        </div>
+        <img src={wordmarkSrc} width={236} height={62} alt="Roundr" />
         <div
           style={{
             display: "flex",
@@ -52,7 +53,7 @@ export function OgImage() {
         >
           Drop a clip. Get posture, tempo and a score. Then track how it shows up on the course.
         </div>
-        <div style={{ display: "flex", marginTop: 48, fontSize: 22, color: "#a24a2e" }}>roundr.golf</div>
+        <div style={{ display: "flex", marginTop: 48, fontSize: 22, color: "#D3542A" }}>roundr.golf</div>
       </div>
     ),
     { ...size },

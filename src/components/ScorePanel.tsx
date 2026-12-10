@@ -2,6 +2,7 @@
 
 import { Analysis, Metric, PositionKey } from "@/lib/types";
 import { RoundrLink } from "./RoundrLink";
+import { RoundrWordmark } from "./RoundrWordmark";
 
 type Props = {
   analysis: Analysis | null;
@@ -118,7 +119,10 @@ export default function ScorePanel({ analysis, onJump, onSeek, shown, onShown }:
       )}
 
       <section className="rounded-lg border border-line bg-panel-2 px-3.5 py-3">
-        <p className="text-sm leading-snug text-fg/90">
+        <RoundrLink campaign="score_cta" className="inline-flex text-fg" aria-label="Roundr">
+          <RoundrWordmark className="h-5 w-auto" aria-hidden />
+        </RoundrLink>
+        <p className="mt-2 text-sm leading-snug text-fg/90">
           Track your rounds on Roundr to see how this swing work shows up on the course.
         </p>
         <RoundrLink
