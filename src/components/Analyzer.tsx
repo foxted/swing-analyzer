@@ -20,6 +20,7 @@ import { track } from "@/lib/analytics";
 import ThemeToggle from "./ThemeToggle";
 import { Footer } from "./Footer";
 import { RoundrLink } from "./RoundrLink";
+import { RoundrWordmark } from "./RoundrWordmark";
 
 type Stage = "idle" | "loading-model" | "processing" | "ready";
 
@@ -537,9 +538,14 @@ export default function Analyzer() {
   return (
     <div className="flex min-h-dvh flex-col lg:h-dvh lg:overflow-hidden">
       <header className="sticky top-0 z-20 flex shrink-0 flex-wrap items-center gap-4 border-b border-line bg-bg/90 px-5 py-3 backdrop-blur">
-        <button className="flex items-center gap-2 font-semibold tracking-tight hover:text-accent" onClick={src ? goHome : undefined} title={src ? "Back to your swings" : undefined}>
-          <img src="/logo.svg" alt="" className="size-5" />
-          Roundr <span className="font-normal text-muted">Swing Analysis</span>
+        <button
+          className="flex min-w-0 items-center gap-2.5 tracking-tight hover:text-accent"
+          onClick={src ? goHome : undefined}
+          title={src ? "Back to your swings" : undefined}
+          aria-label="Roundr Swing Analysis"
+        >
+          <RoundrWordmark className="h-5 w-auto shrink-0" aria-hidden />
+          <span className="font-normal text-muted">Swing Analysis</span>
         </button>
         <input
           ref={fileInputRef}
