@@ -134,7 +134,14 @@ The palette and type follow roundr.golf, light and dark. The theme follows the O
 
 ## Analytics
 
-Vercel Web Analytics (`@vercel/analytics`, enabled on the Vercel project) and PostHog (`posthog-js`, project "swing-analyzer" in the WhatDaFox org, US cloud) both load from `src/app/layout.tsx`. PostHog needs `NEXT_PUBLIC_POSTHOG_KEY` and `NEXT_PUBLIC_POSTHOG_HOST`; `vercel env pull` writes them to `.env.local`, and without a key nothing is initialised. PostHog traffic goes through the `/ingest` rewrite in `next.config.ts` so it is served from our own domain. Pageviews, clicks and exceptions are captured; session replay is off and no video or pose data is ever sent.
+Vercel Web Analytics (`@vercel/analytics`, enabled on the Vercel project) and PostHog (`posthog-js`) both load from `src/app/layout.tsx`. Events go to **Roundr's PostHog project** (US cloud, project id 616682) so a visitor can be followed from a swing upload through to a Roundr signup.
+
+Env (see `.env.example`; `vercel env pull` writes them to `.env.local`):
+
+- `NEXT_PUBLIC_POSTHOG_KEY`: Roundr's project API key (starts with `phc_`, from that project's settings). Do not use the old swing-analyzer project key, and do not hardcode it.
+- `NEXT_PUBLIC_POSTHOG_HOST`: US ingest host, `https://us.i.posthog.com`. Leave this as US.
+
+Without a key nothing is initialised. Traffic goes through the `/ingest` rewrite in `next.config.ts` so it is served from our own domain. `posthog-js` is configured with `persistence: 'localStorage+cookie'` and `cross_subdomain_cookie: true`, which sets `ph_<token>_posthog` on `.roundr.golf` so the same anonymous `distinct_id` is reused on roundr.golf. Every event is tagged with the super property `app: 'swing-analyzer'` (event names are unchanged). This app has no auth, so we never call `identify()` and send no PII. Pageviews, clicks and exceptions are captured; session replay is off and no video or pose data is ever sent.
 
 Funnel events (in `src/lib/analytics.ts`): `video_uploaded`, `analysis_completed`, `export_created`, `roundr_cta_clicked`. Older names (`swing_video_uploaded`, `swing_analysis_completed`, `ball_tracer_exported`) are still sent so existing insights keep working. `roundr_cta_clicked` includes `campaign` (`score_cta`, `footer`, or `export`).
 
