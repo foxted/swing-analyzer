@@ -40,6 +40,8 @@ export type ClipSettings = {
   shownChecks: string[];
   /** Where the user dragged the on-video stats card (normalised top-left); absent = default. */
   cardPos?: { x: number; y: number } | null;
+  /** Burn a short Roundr card onto the end of exports. Absent = on. */
+  endCard?: boolean;
 };
 
 /** What the home screen shows on a card. */

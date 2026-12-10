@@ -1,9 +1,11 @@
 import { Frame } from "@/lib/types";
+import { END_CARD_SECONDS, EndCardAssets, drawEndCard } from "@/lib/end-card";
 
 /**
  * Export the clip with the overlay burnt in. The video plays through once at `rate` while every
  * presented frame is drawn (video + overlay) onto a canvas that a MediaRecorder captures. Playing
  * instead of seeking keeps decode real-time, so timing in the file matches playback speed.
+ * An optional Roundr end card is painted after the last frame (on by default).
  */
 
 export type ExportOptions = {
@@ -16,6 +18,9 @@ export type ExportOptions = {
   drawOverlay: (ctx: CanvasRenderingContext2D, index: number) => void;
   onProgress?: (fraction: number, index: number) => void;
   signal?: AbortSignal;
+  /** Short Roundr card after the clip. Default true. */
+  endCard?: boolean;
+  endCardAssets?: EndCardAssets;
 };
 
 const MIME_CANDIDATES = [
@@ -41,7 +46,7 @@ function once<K extends keyof HTMLMediaElementEventMap>(el: HTMLMediaElement, ev
 }
 
 export async function exportVideo(o: ExportOptions): Promise<{ blob: Blob; ext: string }> {
-  const { video, fps, rate, frames, drawOverlay, onProgress, signal } = o;
+  const { video, fps, rate, frames, drawOverlay, onProgress, signal, endCard = true, endCardAssets } = o;
   const mime = pickMimeType();
   if (!mime) throw new Error("This browser cannot record video (no MediaRecorder support).");
   // Hidden tabs stop presenting video frames, which would leave the recording mostly static.
@@ -149,9 +154,27 @@ export async function exportVideo(o: ExportOptions): Promise<{ blob: Blob; ext: 
   window.clearInterval(fallback);
   video.removeEventListener("pause", onPause);
   video.pause();
-  // Make sure the final frame is in the recording before stopping.
+  // Stop frame callbacks before the end card so a late rvfc cannot paint over it.
   if (!aborted) paint(video.duration, true);
   done = true;
+  if (!aborted && endCard) {
+    const lastIdx = Math.max(0, frames.length - 1);
+    onProgress?.(1, lastIdx);
+    const cardMs = END_CARD_SECONDS * 1000;
+    const start = performance.now();
+    await new Promise<void>((resolve) => {
+      const tick = () => {
+        if (aborted) return resolve();
+        const t = Math.min(1, (performance.now() - start) / cardMs);
+        ctx.drawImage(video, 0, 0, w, h);
+        drawOverlay(ctx, lastIdx);
+        drawEndCard(ctx, w, h, t, endCardAssets ?? {});
+        if (t >= 1) return resolve();
+        requestAnimationFrame(tick);
+      };
+      tick();
+    });
+  }
   await new Promise((r) => setTimeout(r, 250));
   if (recorder.state !== "inactive") recorder.stop();
   await Promise.race([stopped, new Promise<void>((r) => setTimeout(r, 3000))]);

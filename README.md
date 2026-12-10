@@ -28,7 +28,7 @@ No server and no AI API. Everything runs in the browser.
 - **Frames**: `src/lib/pose.ts` seeks the `<video>` element to each frame at the fps you set and runs the model on the seeked frame, so a 240 fps slow-motion clip is analysed at 240 fps. That is also why the fps setting matters: it is not read from the file.
 - **Shaft**: no model either. `src/lib/shaft.ts` finds the club shaft in the pixels around the hands on every analysed frame (see **Club shaft, wrist set and casting**).
 - **Everything else is arithmetic** on those landmarks: the P-position finder, the checks, the knee calibration, the shaft detector and the ball tracer are hand-written heuristics in `src/lib`, not models. The constants below are the whole of it.
-- **Stack**: Next.js 15, React 19, Tailwind v4, deployed as a static client bundle on Vercel at swing-analysis.roundr.golf. Analyses and clips persist in the browser's IndexedDB only.
+- **Stack**: Next.js 16, React 19, Tailwind v4, deployed as a static client bundle on Vercel at swing-analysis.roundr.golf. Analyses and clips persist in the browser's IndexedDB only.
 
 ## Heuristics and thresholds
 
@@ -136,9 +136,13 @@ The palette and type follow roundr.golf, light and dark. The theme follows the O
 
 Vercel Web Analytics (`@vercel/analytics`, enabled on the Vercel project) and PostHog (`posthog-js`, project "swing-analyzer" in the WhatDaFox org, US cloud) both load from `src/app/layout.tsx`. PostHog needs `NEXT_PUBLIC_POSTHOG_KEY` and `NEXT_PUBLIC_POSTHOG_HOST`; `vercel env pull` writes them to `.env.local`, and without a key nothing is initialised. PostHog traffic goes through the `/ingest` rewrite in `next.config.ts` so it is served from our own domain. Pageviews, clicks and exceptions are captured; session replay is off and no video or pose data is ever sent.
 
+Funnel events (in `src/lib/analytics.ts`): `video_uploaded`, `analysis_completed`, `export_created`, `roundr_cta_clicked`. Older names (`swing_video_uploaded`, `swing_analysis_completed`, `ball_tracer_exported`) are still sent so existing insights keep working. `roundr_cta_clicked` includes `campaign` (`score_cta`, `footer`, or `export`).
+
+Links to roundr.golf always carry `utm_source=swing-analyzer`, `utm_medium=app`, and a `utm_campaign` for the surface they sit on.
+
 ## Export
 
-`export video` plays the clip through once at the selected speed and records it with whatever helpers are switched on (skeleton, reference lines, address ghost, ball tracer) burnt in, then downloads the file. The browser's MediaRecorder picks the container: MP4/H.264 where supported (Chrome, Safari), otherwise WebM. Pick 0.25x or 0.5x first for a slow-motion export; the file plays at that speed. `src/lib/export.ts` and `src/lib/overlay-draw.ts` (the same drawing code the on-screen overlay uses).
+`export video` plays the clip through once at the selected speed and records it with whatever helpers are switched on (skeleton, reference lines, address ghost, ball tracer) burnt in, then downloads the file. A short Roundr end card (official wordmark and roundr.golf) is appended by default; uncheck **end card** next to the export button to leave it off. The browser's MediaRecorder picks the container: MP4/H.264 where supported (Chrome, Safari), otherwise WebM. Pick 0.25x or 0.5x first for a slow-motion export; the file plays at that speed. `src/lib/export.ts`, `src/lib/end-card.ts` and `src/lib/overlay-draw.ts` (the same drawing code the on-screen overlay uses).
 
 ## Keyboard
 
