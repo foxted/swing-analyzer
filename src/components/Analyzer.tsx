@@ -539,13 +539,15 @@ export default function Analyzer() {
     <div className="flex min-h-dvh flex-col lg:h-dvh lg:overflow-hidden">
       <header className="sticky top-0 z-20 flex shrink-0 flex-wrap items-center gap-4 border-b border-line bg-bg/90 px-5 py-3 backdrop-blur">
         <button
-          className="flex min-w-0 items-center gap-2.5 tracking-tight hover:text-accent"
+          className="min-w-0 tracking-tight hover:text-accent"
           onClick={src ? goHome : undefined}
           title={src ? "Back to your swings" : undefined}
           aria-label="Roundr Swing Analysis"
         >
-          <RoundrWordmark className="h-5 w-auto shrink-0" aria-hidden />
-          <span className="font-normal text-muted">Swing Analysis</span>
+          <span className="inline-flex items-center gap-2.5 leading-none">
+            <RoundrWordmark className="h-5 w-auto shrink-0" aria-hidden />
+            <span className="block font-normal leading-none text-muted">Swing Analysis</span>
+          </span>
         </button>
         <input
           ref={fileInputRef}
