@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
-import { ROUNDR_ORIGIN, UTM_MEDIUM, UTM_SOURCE, roundrUrl } from "./roundr.ts";
+import { ROUNDR_ORIGIN, ROUNDR_PRIVACY_HREF, UTM_MEDIUM, UTM_SOURCE, roundrUrl } from "./roundr.ts";
 import { END_CARD_FADE, WORDMARK_ASPECT, endCardAlpha } from "./end-card.ts";
 
 test("roundrUrl tags source, medium and campaign", () => {
@@ -15,6 +15,14 @@ test("roundrUrl tags source, medium and campaign", () => {
     assert.equal(u.searchParams.get("utm_medium"), UTM_MEDIUM);
     assert.equal(u.searchParams.get("utm_campaign"), campaign);
   }
+});
+
+test("privacy link is Roundr's policy page with no UTM or contact details", () => {
+  const u = new URL(ROUNDR_PRIVACY_HREF);
+  assert.equal(u.origin, ROUNDR_ORIGIN);
+  assert.equal(u.pathname, "/privacy");
+  assert.equal([...u.searchParams].length, 0);
+  assert.doesNotMatch(ROUNDR_PRIVACY_HREF, /@|mailto:/);
 });
 
 test("end card fades in then holds", () => {

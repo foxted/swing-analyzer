@@ -3,6 +3,7 @@
  */
 
 export const ROUNDR_ORIGIN = "https://roundr.golf";
+export const ROUNDR_PRIVACY_HREF = `${ROUNDR_ORIGIN}/privacy`;
 
 export const UTM_SOURCE = "swing-analyzer";
 export const UTM_MEDIUM = "app";
