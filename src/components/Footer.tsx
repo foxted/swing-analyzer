@@ -1,5 +1,6 @@
 "use client";
 
+import { ROUNDR_PRIVACY_HREF } from "@/lib/roundr";
 import { RoundrLink } from "./RoundrLink";
 import { RoundrWordmark } from "./RoundrWordmark";
 
@@ -18,7 +19,15 @@ export function Footer({ className = "" }: FooterProps) {
         <RoundrLink campaign="footer" className="text-fg underline decoration-line underline-offset-2 hover:text-accent hover:decoration-accent">
           roundr.golf
         </RoundrLink>
-        .
+        .{" "}
+        <a
+          href={ROUNDR_PRIVACY_HREF}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-fg underline decoration-line underline-offset-2 hover:text-accent hover:decoration-accent"
+        >
+          Privacy
+        </a>
       </p>
     </footer>
   );

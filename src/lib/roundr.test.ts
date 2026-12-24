@@ -8,6 +8,7 @@ import {
   CTA_ACTION,
   CTA_COPY,
   ROUNDR_ORIGIN,
+  ROUNDR_PRIVACY_HREF,
   UTM_MEDIUM,
   UTM_MEDIUM_END_CARD,
   UTM_SOURCE,
@@ -50,6 +51,14 @@ test("CTA copy invites tracking rounds without an emdash", () => {
   assert.match(CTA_COPY, /Track your rounds free on Roundr/);
   assert.equal(CTA_COPY.includes("\u2014"), false);
   assert.equal(CTA_ACTION, "Track rounds free");
+});
+
+test("privacy link is Roundr's policy page with no UTM or contact details", () => {
+  const u = new URL(ROUNDR_PRIVACY_HREF);
+  assert.equal(u.origin, ROUNDR_ORIGIN);
+  assert.equal(u.pathname, "/privacy");
+  assert.equal([...u.searchParams].length, 0);
+  assert.doesNotMatch(ROUNDR_PRIVACY_HREF, /@|mailto:/);
 });
 
 test("end card fades in then holds", () => {
