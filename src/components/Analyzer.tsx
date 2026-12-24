@@ -19,7 +19,7 @@ import Home from "./Home";
 import { track } from "@/lib/analytics";
 import ThemeToggle from "./ThemeToggle";
 import { Footer } from "./Footer";
-import { RoundrLink } from "./RoundrLink";
+import { RoundrCta } from "./RoundrCta";
 import { RoundrWordmark } from "./RoundrWordmark";
 
 type Stage = "idle" | "loading-model" | "processing" | "ready";
@@ -68,6 +68,7 @@ export default function Analyzer() {
   }, []);
   /** Roundr card at the end of exports; on unless the clip saved it off. */
   const [endCard, setEndCard] = useState(true);
+  const [exportedNotice, setExportedNotice] = useState(false);
   const [exporting, setExporting] = useState<{ fraction: number } | null>(null);
   const exportAbort = useRef<AbortController | null>(null);
   const exportLock = useRef(false);
@@ -147,6 +148,7 @@ export default function Analyzer() {
     setPlaying(false);
     setStage("idle");
     setError(null);
+    setExportedNotice(false);
   };
 
   const goHome = () => {
@@ -381,6 +383,7 @@ export default function Analyzer() {
     setPlaying(false);
     setMarking(false);
     setClubMarking(false);
+    setExportedNotice(false);
     const ac = new AbortController();
     exportAbort.current = ac;
     setExporting({ fraction: 0 });
@@ -418,6 +421,7 @@ export default function Analyzer() {
       });
       downloadBlob(blob, `${base}_analysed${rate !== 1 ? `_${rate}x` : ""}.${ext}`);
       track.exported({ view, rate, ext, size_bytes: blob.size, duration_ms: Math.round(performance.now() - t0), end_card: endCard });
+      setExportedNotice(true);
     } catch (e) {
       if (!(e instanceof DOMException && e.name === "AbortError")) setError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -733,9 +737,6 @@ export default function Analyzer() {
                     <input type="checkbox" checked={endCard} onChange={(e) => setEndCard(e.target.checked)} disabled={!!exporting} />
                     end card
                   </label>
-                  <RoundrLink campaign="export" className="text-faint hover:text-muted">
-                    roundr.golf
-                  </RoundrLink>
                   {exporting ? (
                     <>
                       <span className="tabular-nums">exporting {Math.round(exporting.fraction * 100)}% · keep this tab visible</span>
@@ -755,6 +756,15 @@ export default function Analyzer() {
                   )}
                 </span>
               </div>
+              {exportedNotice && (
+                <RoundrCta
+                  placement="end-card"
+                  variant="banner"
+                  kicker="Clip exported."
+                  onDismiss={() => setExportedNotice(false)}
+                  className="shrink-0"
+                />
+              )}
               {(marks.length > 0 || marking) && (
                 <div className="flex shrink-0 flex-wrap items-center gap-1.5 text-xs text-muted">
                   <span>

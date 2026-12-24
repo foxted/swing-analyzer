@@ -1,7 +1,7 @@
 /**
  * Short Roundr card burnt onto the end of an exported clip. Dark wash, official
- * wordmark and roundr.golf. Sized from the frame so it reads on both 9:16 phone
- * clips and 16:9.
+ * wordmark, a one-line invite, and roundr.golf. Sized from the frame so it reads
+ * on both 9:16 phone clips and 16:9. Not drawn over swing frames.
  */
 
 export const END_CARD_SECONDS = 1.6;
@@ -10,6 +10,9 @@ export const END_CARD_FADE = 0.28;
 
 /** Native aspect of the official Roundr wordmark (viewBox 338×89). */
 export const WORDMARK_ASPECT = 338 / 89;
+
+export const END_CARD_TAGLINE = "Bring it to the course.";
+export const END_CARD_URL_TEXT = "roundr.golf";
 
 const WORDMARK_ON_DARK = "#edeae4";
 
@@ -47,32 +50,36 @@ export function drawEndCard(ctx: CanvasRenderingContext2D, width: number, height
 
   const short = Math.min(width, height);
   const urlSize = Math.max(11, short * 0.026);
+  const taglineSize = Math.max(12, short * 0.028);
   const gap = short * 0.032;
   const logo = assets.logo;
   const mark = logo ? wordmarkSize(logo, width, height) : null;
   const titleSize = Math.max(14, short * 0.048);
-  const blockH = (mark ? mark.h : titleSize) + gap * 0.7 + urlSize;
+  const blockH = (mark ? mark.h : titleSize) + gap * 0.55 + taglineSize + gap * 0.4 + urlSize;
   let y = (height - blockH) / 2;
 
   ctx.globalAlpha = a;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "top";
 
   if (mark && logo) {
     ctx.drawImage(logo, (width - mark.w) / 2, y, mark.w, mark.h);
-    y += mark.h + gap * 0.7;
+    y += mark.h + gap * 0.55;
   } else {
     ctx.fillStyle = WORDMARK_ON_DARK;
     ctx.font = `500 ${titleSize}px "Public Sans", ui-sans-serif, system-ui, sans-serif`;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "top";
     ctx.fillText("Roundr", width / 2, y);
-    y += titleSize + gap * 0.7;
+    y += titleSize + gap * 0.55;
   }
+
+  ctx.fillStyle = WORDMARK_ON_DARK;
+  ctx.font = `400 ${taglineSize}px "Public Sans", ui-sans-serif, system-ui, sans-serif`;
+  ctx.fillText(END_CARD_TAGLINE, width / 2, y);
+  y += taglineSize + gap * 0.4;
 
   ctx.fillStyle = "#9c968c";
   ctx.font = `400 ${urlSize}px "Public Sans", ui-sans-serif, system-ui, sans-serif`;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "top";
-  ctx.fillText("roundr.golf", width / 2, y);
+  ctx.fillText(END_CARD_URL_TEXT, width / 2, y);
 
   ctx.restore();
 }
